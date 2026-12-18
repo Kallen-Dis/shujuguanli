@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{user.nickname}}的主页{% endblock %}
+{% block main %}<div class="row"><h1>{{user.nickname}}</h1><small>@{{user.username}} · {{user.created_at.date()}} 加入</small>{{follow(user)}}</div>
+<div class="columns"><aside class="panel">
+{% for label,people in [('关注',following),('粉丝',fans)] %}<h2>{{label}} · {{people|length}}</h2>
+<div class="tags">{% for p in people %}<a href="/readers/{{p.id}}">{{p.nickname}}</a>{% endfor %}</div>{% endfor %}</aside>
+<section><h2>书单 · {{lists|length}}</h2>
+{% for s in lists %}<p><a href="/shelves/{{s.id}}">{{s.name}} →</a></p>{% endfor %}
+{% if g.uid==user.id %}<a href="/shelves">管理书单 →</a>
+<h2>我的阅读 · {{books|length}}</h2>
+{% for b in books %}<div class="entry"><a href="/books/{{b.id}}">{{b.title}}</a>　{{b.state or ''}}　<strong>{{'★' * (b.stars or 0)}}</strong><p>{{b.body or ''}}</p></div>
+{% else %}<a href="/">去发现一本书 →</a>{% endfor %}{% endif %}</section></div>{% endblock %}

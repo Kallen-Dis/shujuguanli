@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{book.title}}{% endblock %}
+{% block main %}
+<a class="crumb" href="/">← 全部图书</a>
+<section class="detail">
+<div>{{cover(book)}}</div>
+<div><h1>{{book.title}}</h1><p>{{book.author}}</p>
+<small>{{book.publisher}} · {{book.published}}</small>
+<p class="tags">{% for t in book.tags %}<a href="/?tag={{t|urlencode}}">{{t}}</a>{% endfor %}</p>
+<p>{{book.intro}}</p>
+<a class="source" target="_blank" rel="noreferrer" href="https://book.douban.com/subject/{{book.id}}/">豆瓣 {{book.source_score}} / 10　{{book.collected_on}} 采集 ↗</a>
+</div>
+<div class="stats"><small>站内评分 · {{book.votes}} 人</small>
+<h2>{{'%.2f'|format(book.mean) if book.votes else '暂无评分'}}{% if book.votes %} <small>/ 5</small>{% endif %}</h2>
+{% for n in range(5,0,-1) %}<div class="dist">{{n}} 星 <progress value="{{book.distribution[n-1]}}" max="{{book.votes or 1}}"></progress>{{book.distribution[n-1]}}</div>{% endfor %}
+</div></section>
+<div class="columns">
+<aside class="panel">
+{% if g.user %}
+<h2>我的阅读</h2>
+<form method="post" action="/books/{{book.id}}/state" class="row">{{token()}}
+{% for s in ['想读','在读','读过'] %}<button class="{{'ghost' if mine.state!=s}}" name="value" value="{{s}}">{{s}}</button>{% endfor %}
+{% if mine.state %}<button class="link" name="remove" value="1">取消标记</button>{% endif %}</form>
+<form method="post" action="/books/{{book.id}}/rating" class="row stars">{{token()}}
+{% for i in range(1,6) %}<button name="value" value="{{i}}" title="{{i}} 星" aria-label="{{i}} 星" class="{{'gold' if i <= (mine.stars or 0)}}">★</button>{% endfor %}
+{% if mine.stars %}<button name="remove" class="link" value="1">删除评分</button>{% else %}<small>点星评分</small>{% endif %}</form>
+<form method="post" action="/books/{{book.id}}/review">{{token()}}
+<textarea name="value" aria-label="短评" maxlength="500" required placeholder="写下读后感，最多 500 字">{{mine.body or ''}}</textarea>
+<button>{{'修改短评' if mine.body else '发表短评'}}</button>
+{% if mine.body %}<button class="link" name="remove" value="1" formnovalidate data-confirm="删除短评及其点赞？">删除短评</button>{% endif %}</form>
+<hr>
+{% if choices %}<form method="post" action="/shelves/{{choices[0].id}}" data-shelf>{{token()}}
+<select aria-label="选择书单">{% for c in choices %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
+<input type="hidden" name="book_id" value="{{book.id}}">
+<input name="note" placeholder="推荐语（可选）" aria-label="推荐语" maxlength="300"><button>加入书单</button></form>{% endif %}
+<a class="crumb" href="/shelves">管理或创建书单 →</a>
+{% else %}<a href="/account/login">登录后标记、打分或写短评 →</a>{% endif %}
+</aside>
+<section id="reviews"><h2>读者短评 <small>{{comments|length}}</small></h2>
+{% for c in comments %}<article class="entry"><div class="row"><a href="/readers/{{c.reader_id}}">{{c.nickname}}</a>
+{% if c.stars %}<strong>{{'★' * c.stars}}</strong>{% endif %}<small>{{c.updated_at.strftime('%Y-%m-%d %H:%M')}}</small></div>
+<p>{{c.body}}</p>
+{% if g.user and c.reader_id!=g.uid %}<form method="post" action="/reviews/{{c.id}}/like">{{token()}}
+<button class="ghost" {% if c.liked %}name="remove" value="1"{% endif %}>{{'取消有用' if c.liked else '有用'}} · {{c.total}}</button></form>
+{% else %}<small>有用 · {{c.total}}</small>{% endif %}</article>
+{% else %}<p class="muted">还没有读者发表短评。</p>{% endfor %}
+<h2>豆瓣短评摘录</h2>
+{% for e in excerpts %}<blockquote>{{e.body}} <a class="source" href="https://book.douban.com/comment/{{e.id}}/" target="_blank" rel="noreferrer">原文 ↗</a></blockquote>{% endfor %}
+</section></div>
+{% endblock %}

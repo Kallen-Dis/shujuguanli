@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{'站内高分榜' if ranking else '发现好书'}}{% endblock %}
+{% block main %}
+<section class="heading">
+<div><h1>{{self.title()}}</h1>
+<small>{% if ranking %}按站内平均星级排序，同分时评分人数多的优先{% else %}{{books|length}} 本书 · {{'筛选结果' if q or tag else '按豆瓣评分排列'}}{% endif %}</small></div>
+<form class="search" method="get"><input name="q" value="{{q}}" aria-label="书名" placeholder="搜索书名" maxlength="100">
+{% if tag %}<input type="hidden" name="tag" value="{{tag}}">{% endif %}<button>搜索</button></form></section>
+<div class="tags filters">
+<a class="{{'on' if not tag}}" href="{{request.path}}?q={{q|urlencode}}">全部</a>
+{% for t in tags %}<a class="{{'on' if tag==t.tag}}" href="{{request.path}}?tag={{t.tag|urlencode}}&q={{q|urlencode}}">{{t.tag}}</a>{% endfor %}
+</div>
+{% if books %}<div class="grid">{% for b in books %}{{card(b,loop.index if ranking else 0)}}{% endfor %}</div>
+{% else %}<section class="empty">{{'有读者评分后，图书就会进入榜单。' if ranking and not q and not tag else '没有匹配的图书，试试其他书名或分类。'}} <a href="/">浏览全部图书 →</a></section>{% endif %}
+{% endblock %}

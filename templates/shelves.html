@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}读者书单{% endblock %}
+{% block main %}<h1>读者书单</h1>
+<div class="columns"><aside class="panel">
+{% if g.user %}<form method="post">{{token()}}<h2>新建书单</h2>
+<input name="name" aria-label="书单名称" placeholder="书单名称" required maxlength="60">
+<textarea name="description" aria-label="书单简介" placeholder="介绍这份书单" maxlength="300"></textarea><button>创建书单</button></form>
+{% else %}<a href="/account/login">登录后创建书单 →</a>{% endif %}</aside>
+<section>{% for s in lists %}<article class="entry"><small>{{s.nickname}} · {{s.created_at.date()}} · {{s.total}} 本</small>
+<h2><a href="/shelves/{{s.id}}">{{s.name}} →</a></h2><p>{{s.description}}</p></article>
+{% else %}<p>暂时还没有书单。</p>{% endfor %}</section></div>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{shelf.name}}{% endblock %}
+{% block main %}<a class="crumb" href="/shelves">← 全部书单</a>
+<h1>{{shelf.name}}</h1><a href="/readers/{{shelf.owner_id}}">{{shelf.nickname}}</a> · {{shelf.created_at.date()}} · {{books|length}} 本
+<p>{{shelf.description}}</p>
+{% if g.uid==shelf.owner_id %}<form method="post" class="row panel">{{token()}}
+{% if choices %}<select name="book_id" aria-label="选择图书">{% for b in choices %}<option value="{{b.id}}">{{b.title}}</option>{% endfor %}</select>
+<input name="note" aria-label="推荐语" placeholder="推荐语（可选）" maxlength="300"><button>添加图书</button>{% endif %}
+<button class="link" name="delete" value="1" data-confirm="确定删除整份书单？">删除书单</button></form>{% endif %}
+<div class="grid">{% for b in books %}<div>{{card(b)}}
+{% if g.uid==shelf.owner_id %}<form method="post">{{token()}}<input type="hidden" name="book_id" value="{{b.id}}">
+<button class="link" name="remove" value="1">移出书单</button></form>{% endif %}</div>{% endfor %}</div>{% endblock %}

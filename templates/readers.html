@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}读者{% endblock %}
+{% block main %}<h1>读者</h1>
+{% for u in people %}<div class="entry row"><a href="/readers/{{u.id}}">{{u.nickname}}</a><small>@{{u.username}}</small>{{follow(u)}}</div>
+{% else %}<p>还没有读者加入。 <a href="/account/register">注册账号 →</a></p>{% endfor %}{% endblock %}

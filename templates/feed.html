@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}关注动态{% endblock %}
+{% block main %}<h1>关注动态</h1>
+{% for i in items %}<article class="entry">
+<small>{{i.updated_at.strftime('%Y-%m-%d %H:%M')}}</small>
+<p><a href="/readers/{{i.reader_id}}">{{i.nickname}}</a> {{'评分' if i.stars else '短评'}} <a href="/books/{{i.book_id}}">《{{i.title}}》</a>
+{% if i.stars %}<strong>{{'★' * i.stars}}</strong>{% endif %}</p>{{i.body or ''}}</article>
+{% else %}<p>暂无动态。 <a href="/readers">发现读者 →</a></p>{% endfor %}{% endblock %}

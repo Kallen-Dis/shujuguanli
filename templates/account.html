@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{'注册' if mode=='register' else '登录'}}{% endblock %}
+{% block main %}
+<form class="panel narrow" method="post">{{token()}}<h1>{{self.title()}}</h1>
+<label>用户名<input required autocomplete="username" name="username" pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 位字母、数字或下划线"></label>
+{% if mode=='register' %}<label>昵称<input name="nickname" required maxlength="40" autocomplete="nickname"></label>{% endif %}
+<label>密码<input required name="password" type="password" minlength="8" maxlength="128" autocomplete="{{'new-password' if mode=='register' else 'current-password'}}" placeholder="8–128 位"></label>
+<button>{{self.title()}}</button>　<a href="/account/{{'login' if mode=='register' else 'register'}}">{{'已有账号？登录' if mode=='register' else '创建新账号'}}</a>
+</form>
+{% endblock %}
